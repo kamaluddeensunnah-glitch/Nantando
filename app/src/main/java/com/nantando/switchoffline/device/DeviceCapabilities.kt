@@ -44,13 +44,15 @@ data class DeviceCapabilities(
                 totalMemoryBytes = memory.totalMem,
                 availableMemoryBytes = memory.availMem,
                 gameControllers = InputDevice.getDeviceIds()
-                    .mapNotNull(InputDevice::getDevice)
+                    .asSequence()
+                    .mapNotNull { deviceId -> InputDevice.getDevice(deviceId) }
                     .filter { device ->
                         (device.sources and
                             (InputDevice.SOURCE_GAMEPAD or InputDevice.SOURCE_JOYSTICK)) != 0
                     }
                     .map(InputDevice::getName)
-                    .distinct(),
+                    .distinct()
+                    .toList(),
             )
         }
     }
